@@ -1,0 +1,17 @@
+# File mutasi BCA milik pengguna: jangan pernah masuk ke repo publik.
+BCA Mutasi*.csv
+*mutasi*asli*.csv
+
+# File pribadi lain yang mungkin tersimpan di folder ini (hasil ekspor, PDF invoice, rahasia)
+*.xlsx
+*.pdf
+.env
+.env.*
+
+# Alat pengembangan lokal
+.claude/
+
+# Sistem
+Thumbs.db
+desktop.ini
+.DS_Store

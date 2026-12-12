@@ -1,0 +1,118 @@
+# TagihKuy — catatan untuk Claude
+
+Aplikasi web statis (HTML + JavaScript biasa, tanpa build, tanpa Node.js) untuk freelance accountant: catat jam, biaya, invoice berbahasa Inggris dengan PPh 21 dan kurs BI. Data disimpan di localStorage browser, tanpa login, berisi data contoh fiktif.
+
+## Tentang pengguna
+- Pengguna adalah freelance accountant dengan 5 klien. Bukan developer. Ini tugas bootcamp.
+- Selalu jelaskan dalam **Bahasa Indonesia yang sederhana**.
+- Ajukan pertanyaan **satu per satu** dan tunggu jawaban. Jangan menebak.
+- **Jangan menambah fitur tanpa bertanya.**
+- Kalau ada perhitungan atau aturan yang tampak salah, **beri tahu pengguna**.
+
+## Aturan deploy (WAJIB)
+- Nama: judul aplikasi **TagihKuy**, repo GitHub **`tagihkuy`**, proyek Cloudflare Pages **`tagihkuy`** (`tagihkuy.pages.dev`). Kalau nama sudah dipakai orang lain, **tanya pengguna dulu** sebelum memakai nama lain.
+- **Jangan push ke GitHub dan jangan deploy** sampai ketiga syarat ini terpenuhi:
+  1. semua contoh angka lolos di `tests.html`,
+  2. pengguna sudah mencoba aplikasi di laptopnya,
+  3. pengguna **menulis kata "deploy"**.
+- Sebelum menjalankan perintah yang butuh login atau izin (memasang Git/GitHub CLI, `gh auth login`, Cloudflare), **jelaskan dulu apa yang akan terjadi**.
+- Per 11 Des 2026: Git, GitHub CLI, Node.js, dan Python **belum terpasang**. Pengguna sudah punya akun GitHub dan Cloudflare. Rencana: repo GitHub disambungkan ke Cloudflare Pages lewat dashboard Cloudflare (tanpa build command, output directory = root).
+- **Email commit (permintaan pengguna, 12 Des 2026)**: jangan pernah pakai email asli pengguna di commit. Pakai email noreply GitHub `ID+username@users.noreply.github.com` (ID dan username diambil dari akun GitHub pengguna setelah login, mis. `gh api user`). Diatur **hanya untuk folder TagihKuy** (`git config user.email` / `user.name` tanpa `--global`), bukan untuk seluruh laptop. Cek dengan `git log --format=%ae` sebelum push.
+- File asli pengguna `BCA Mutasi Feb2026 dummy.csv` **tidak boleh masuk repo** (sudah ada di `.gitignore`). Pakai `contoh/mutasi-bca-contoh.csv` (fiktif).
+
+## Keputusan hasil wawancara
+| Topik | Keputusan |
+|---|---|
+| Klien USD | Bisa di luar negeri (biasanya mode no tax) atau di Indonesia (boleh gross up/withheld). PPh 21 klien USD dihitung dan ditulis **dalam USD**. |
+| Pembulatan | IDR ke rupiah, USD ke **sen**. Semua uang disimpan sebagai **bilangan bulat** (rupiah / sen). Kurs disimpan ×1000 (bilangan bulat). |
+| Gross up | Bruto terkecil yang memenuhi `bruto − PPh21(bruto) = fee jasa + biaya tools` **persis**. |
+| PPh 21 | Selalu 2,5% (peringatan batas Rp120 juta sengaja belum dibuat). Dasar = fee jasa + biaya tools. Reimbursement tidak kena PPh 21. Pembulatan setengah ke atas. |
+| PPh 21 vs bukti potong | Angka rupiah di bukti potong (kurs KMK) bisa beda dari invoice. Selisih itu dihitung pengguna di luar aplikasi. |
+| Biaya | Dicatat dalam **mata uang klien**, tanpa konversi (klien USD → input USD). |
+| Jam kerja | Seperti Clockify: dicatat per detik, fee = total detik × rate ÷ 3600, **dibulatkan sekali** per invoice. Timesheet tampil jam:menit dan jam desimal. |
+| Nomor invoice | `INV-TK-YYMM-NNN` (contoh `INV-TK-2612-001`), nomor urut kembali ke 001 setiap bulan. |
+| Tenggat bayar | Per klien (dalam hari). Due date = tanggal invoice + tenggat. |
+| Pengaturan › Akun | Nama, jabatan, alamat, email, telepon, NPWP, rekening IDR, SWIFT + alamat bank, Wise, PayPal, **logo** (PNG/JPG ≤ 300 KB, permintaan pengguna). Hanya tersimpan di browser. |
+| Pembayaran USD | Jumlah diterima **selalu dalam rupiah**. Selisih kurs = (rupiah diterima + PPh 21 menurut bukti potong dalam rupiah) − (total invoice USD × kurs invoice). Positif = laba, negatif = rugi. |
+| Kurs | `https://api.frankfurter.dev/v2/rate/USD/IDR?providers=BI&date=YYYY-MM-DD` (otomatis memakai hari kerja terakhir). Tanggal di masa depan → API 404, jadi dipakai kurs terbaru. Bisa diubah manual (sumber jadi "Manual"). Kurs, tanggal kurs, dan sumber disimpan di invoice. |
+| CSV BCA | Format KlikBCA. Tahun diambil dari baris "Periode". Abaikan baris PEND dan DB. Jumlah dibaca dalam sen. Invoice IDR dicocokkan tepat; invoice USD disarankan sebagai "perkiraan" jika selisih ≤ 3% dari (ditransfer × kurs invoice). Pengguna yang mengonfirmasi. |
+| Bahasa | Aplikasi dalam Bahasa Indonesia, invoice dalam Bahasa Inggris. |
+
+### Gaya tampilan (permintaan pengguna, 11 Des 2026; menggantikan semua aturan tampilan sebelumnya)
+Tenang dan padat seperti Clockify, bukan huruf besar yang mencolok.
+- **Ukuran huruf**: teks isi, isi tabel, isi form 14px tebal normal. Menu panel kiri 13px huruf kapital. Label kolom dan label form 12px abu. Judul halaman 18px; **tidak ada judul lebih besar dari 18px** (termasuk judul INVOICE di dokumen). Angka penting (timer, total jam, total jumlah) 18–20px tebal 500, bukan tebal sekali. Tombol 13–14px.
+- **Warna**: panel menu kiri navy `#1F2A44`, teks menu abu muda `#C9D0E0`, menu aktif latar `#2E3B5C` teks putih. Tombol utama (START, TAMBAH, Buat invoice, Terapkan filter, Simpan, dll.) mustard `#F2B33D` dengan teks navy `#1F2A44`; tombol STOP tetap merah. Latar halaman `#F4F5F8`, kotak isi putih dengan garis tipis `#DFE3EA`, **tanpa bayangan**, sudut 2–4px (dipakai 3px). Teks utama `#333333`, teks keterangan `#666666`.
+- **Favicon**: `favicon.svg`, kotak navy `#1F2A44` dengan huruf TK mustard `#F2B33D`.
+- **Font**: Roboto dari Google Fonts; cadangan Segoe UI kalau tidak ada internet.
+- **Jarak** antar elemen dan padding dibuat kecil supaya satu layar muat banyak data.
+- **Bahasa**: semua tulisan aplikasi Bahasa Indonesia secara konsisten (menu Laporan, kolom Entri/Jumlah/Waktu/Durasi, tombol Buat invoice/Cetak/Ekspor, periode Hari ini/Kemarin/Minggu ini/…). **Invoice tetap Bahasa Inggris** (begitu juga timesheet cetak dan file Excel, karena dokumen untuk klien). Istilah yang memang dipakai pengguna tetap: START/STOP/TAMBAH, Gross up, Reimbursement, Biaya tools, rate.
+- **Tanggal** format Indonesia: `11 Des 2026` (atau `11/12/2026`).
+- Mode gelap dihapus karena warna sudah ditentukan pengguna.
+- **Kotak konfirmasi**: jangan pernah pakai `confirm()` / `alert()` / `prompt()` bawaan browser ("This page says"). Pakai kotak sendiri (`ask()` / `confirmBox()` di `js/app.js`) berbahasa Indonesia dengan tombol **"Ya"** dan **"Tidak"** atau **"Batal"**. Untuk hapus dan reset, kursor awal di "Batal" (tekan Enter tidak langsung menghapus); tombol Esc = Batal/Tidak. Isi pertanyaan menyebut apa yang akan dihapus (nama, nomor invoice, jumlah).
+
+### Tata letak (permintaan pengguna, 11 Des 2026)
+- Tata letak meniru **gaya** Clockify: menu di sisi kiri (Catat jam, Laporan, Klien, Biaya, Invoice, Pembayaran, Cocokkan BCA, Pengaturan), Catat jam = halaman utama.
+- Baris pencatat di atas: "Sedang mengerjakan apa?", klien, timer, START/STOP. Ada tombol mode manual (jam mulai, jam selesai, tanggal, TAMBAH).
+- Entri dikelompokkan per minggu (mulai Senin) dan per hari, dengan total. Setiap baris: deskripsi, klien dengan titik warna, jam mulai–selesai, durasi, tombol ▷ lanjutkan timer.
+- **Jangan** pakai logo, nama, atau warna merek Clockify. **Jangan** salin data dari screenshot pengguna.
+- Durasi manual = jam selesai − jam mulai. Durasi (detik) tetap jadi dasar perhitungan.
+- **Input manual (permintaan pengguna, 11 Des 2026)** — pemeriksaan di `TKStore.checkManualTimes`:
+  1. Jam selesai lebih awal dari jam mulai (contoh 11:19–08:19) **tidak langsung disimpan**. Muncul pertanyaan "Jam selesai lebih awal dari jam mulai. Apakah pekerjaan ini melewati tengah malam?" **Ya** → disimpan lewat tengah malam (+24 jam, tampil dengan tanda "+1"). **Tidak** → tidak disimpan, kolom jam diberi tanda merah.
+  2. Durasi satu entri **lebih dari 12 jam** → minta konfirmasi dulu ("Ya, simpan" / "Tidak"). Tepat 12 jam tidak ditanya.
+  3. Jam selalu **format 24 jam** (08:19, 23:30), kotak teks biasa (bukan kolom jam bawaan browser yang bisa AM/PM). Ketikan "819", "8:19", "8.19" dirapikan jadi 08:19. Kolom cukup lebar (64px).
+  4. Semua kolom tanggal di aplikasi (Catat jam, Biaya, Invoice, Kurs, Pembayaran) tampil **dd/mm/yyyy** (09/12/2026), kotak teks + ikon kalender. Tanggal salah (mis. 31/02 atau format Amerika 12/31/2026) diberi tanda merah. Disimpan tetap sebagai `YYYY-MM-DD`.
+
+### Laporan (permintaan pengguna, 11 Des 2026; dulu bernama Reports)
+- Menu **Laporan** (`#laporan`) di panel kiri (setelah Catat jam), tab **Ringkasan, Rinci, Mingguan, Biaya** (dulu Summary, Detailed, Weekly, Expense). **Tidak ada** Shared, Attendance, Assignments, dan **tidak ada tombol Rounding**.
+- Periode: Hari ini, Kemarin, Minggu ini, Minggu lalu, Dua minggu terakhir, Bulan ini, Bulan lalu, Tahun ini, Tahun lalu, plus kalender dua bulan untuk rentang sendiri, dan panah ‹ › untuk mundur/maju satu periode. Minggu mulai Senin. Dua minggu terakhir = minggu lalu + minggu ini. Default Bulan ini.
+- Filter klien (boleh lebih dari satu) baru berlaku setelah tombol **"Terapkan filter"**. Periode langsung berlaku.
+- Bar total di atas tabel: Total jam, Jumlah (**dipisah per mata uang**, IDR dan USD tidak dijumlahkan), Buat invoice, Cetak, Ekspor (PDF lewat jendela cetak "Save as PDF"; Excel `.xlsx` dibuat di browser tanpa internet oleh `js/xlsx.js`).
+- Kolom Waktu menampilkan jam mulai–selesai. Data yang tersimpan sebelum ada jam mulai/selesai dilengkapi otomatis saat dibuka (`TKStore.fillMissingTimes`): hanya entri data contoh yang id, tanggal, dan durasinya masih sama; durasi tidak diubah. Entri lain tanpa jam tetap "—".
+- Jumlah per baris = detik × rate ÷ 3600 dibulatkan sendiri. Total per klien = total detik × rate, **dibulatkan sekali** per klien per rate (sama seperti fee invoice), jadi bisa beda Rp1 dari jumlah baris. Rate entri yang sudah ditagih = rate di invoice; yang belum = rate klien saat ini.
+- **Buat invoice**: memakai entri yang dicentang (tab Rinci), atau semua hasil filter kalau tidak ada yang dicentang. Entri yang sudah ditagih diberi tanda ✓ nomor invoice, tidak bisa dicentang, dan tidak ikut. Satu invoice = satu klien: kalau entri berasal dari lebih dari satu klien, pengguna memilih kliennya. Lalu form invoice yang sudah ada terbuka dengan klien dan entri terisi (mode pajak = default klien, tanggal = hari ini atau tanggal entri terakhir kalau lebih baru). Biaya yang belum ditagih tetap tercentang otomatis seperti biasa. Tombol "Buat invoice baru" di menu Invoice tetap ada.
+- Cetak/Ekspor hanya **timesheet** (Bahasa Inggris: tanggal, pekerjaan, jam, amount), terpisah dari invoice. Perhitungan invoice dan PPh 21 **tidak diubah**.
+- **File Excel** (`TKReport.excelRows` + `TKXlsx.build`, permintaan pengguna 11 Des 2026): tanggal = tanggal Excel sungguhan format `dd/mm/yyyy`; jam mulai/selesai = nilai waktu `hh:mm`; durasi = nilai waktu `[h]:mm:ss` (bisa dijumlahkan dengan SUM, lebih dari 24 jam tetap benar); Amount pakai pemisah ribuan (IDR `#,##0`, USD `#,##0.00`, USD dalam dolar bukan sen); baris judul dan baris Total tebal; baris judul dikunci (freeze); kolom Invoice berisi nomor invoice untuk entri yang sudah ditagih (kosong kalau belum, termasuk entri dari invoice yang dibatalkan).
+
+### Form dan pesan salah input (permintaan pengguna, 11 Des 2026)
+- Pesan salah input **Bahasa Indonesia**, muncul **tepat di bawah kolom yang salah**, kolom diberi garis merah (`fieldError()` / `validateForm()` di `js/app.js`). Pesan hilang saat kolom diketik ulang.
+- **Jangan** pakai pesan bawaan browser (contoh "Please include an '@'"): semua form diberi `novalidate`; email, wajib isi, angka, tanggal, dan jam diperiksa sendiri. Isian di dalam kotak konfirmasi (mis. alasan batal) juga begitu.
+
+### Pembatalan invoice / VOID (permintaan pengguna, 11 Des 2026; menggantikan tombol "Hapus" invoice)
+- Tombol **"Batalkan"** hanya untuk invoice yang **belum dibayar**; untuk invoice Lunas / sudah ada pembayarannya tombolnya **disembunyikan** di daftar (12 Des 2026). Di daftar invoice, Nomor, Tanggal, Jatuh tempo, dan angka tidak turun baris; alasan batal boleh turun baris. Wajib isi **alasan singkat** di kotak konfirmasi ("Ya, batalkan" / "Tidak").
+- Invoice **tetap ada** di daftar dengan status "Dibatalkan", tanggal batal (`voidedAt`), dan alasan (`voidReason`); `status: 'void'`. **Nomornya tidak dipakai ulang** (invoice berikutnya di bulan yang sama dapat nomor sesudahnya).
+- Jam kerja dan biayanya **dibuka lagi** (belum ditagih) supaya bisa ditagih ulang.
+- Masih bisa dilihat dan dicetak dengan tanda besar **"VOID"** dan catatan (Bahasa Inggris) tanggal batal + alasan. Tidak dihitung di total daftar invoice, tidak muncul di pilihan Pembayaran / Cocokkan BCA, tidak bisa dicatat pembayarannya, dan tidak dihitung di laporan.
+- Invoice yang **sudah ada pembayarannya tidak bisa dibatalkan**: muncul pesan bahwa pembayarannya harus dihapus dulu di menu Pembayaran.
+- Logika di `TKStore.voidInvoice`, `isVoid`, `unpaidInvoices` (`js/store.js`). Tidak ada lagi fungsi hapus invoice.
+
+### Cetak invoice (permintaan pengguna, 11 Des 2026)
+- Tanggal, judul, alamat file, dan nomor halaman dari browser **tidak ikut tercetak**: `@page { margin: 0 }` (browser tidak punya tempat untuk header/footer), jarak tepi diganti padding 14–15 mm di dokumen yang diulang di setiap halaman (`box-decoration-break: clone`). Pengguna tidak perlu mengubah pengaturan print.
+- **Tata letak cetak (permintaan pengguna, 12 Des 2026)**: kotak Payment details (termasuk kalimat "Please include invoice number…") **tidak boleh terbelah**; kalau tidak muat, seluruh kotak pindah ke halaman berikutnya. Baris tabel dan baris total tidak terbelah antar halaman. Timesheet selalu mulai di halaman baru. Jarak antar bagian dirapatkan saat cetak (ukuran huruf tetap) supaya invoice seperti INV-TK-2611-001 muat satu halaman A4, juga dengan logo. Di Payment details, label dan isi sejajar satu baris (`.kv`).
+- Cara cek hasil cetak sungguhan: Chrome headless `--print-to-pdf` ke halaman invoice (lewat server lokal), lalu baca PDF-nya. Sudah dicek: INV-TK-2611-001, INV-TK-2611-003 (USD dengan SWIFT/Wise/PayPal), keduanya dengan logo, dan invoice dengan banyak baris biaya (kotak pindah utuh ke halaman 2).
+- Logo: kalau sudah diunggah, tampil di invoice. Kalau belum ada logo, tampil **nama pengguna saja** (tidak pernah logo TagihKuy).
+
+### Keputusan Claude yang sudah disampaikan (pengguna boleh mengoreksi)
+- Catat jam memakai dua mode (timer / manual) yang dipilih lewat ikon di ujung kanan baris, seperti Clockify.
+- Wise, PayPal, dan SWIFT hanya muncul di invoice USD. Invoice IDR hanya menampilkan rekening IDR.
+- Ada tombol untuk penguji: "Pakai contoh CSV fiktif", "Unduh contoh CSV", "Reset ke data contoh" (Pengaturan › kotak "Data contoh", dengan konfirmasi Ya/Batal). Data contoh di browser **tidak** ikut berubah otomatis saat data contoh di kode diperbarui; pengguna/penguji menekan tombol reset ini.
+
+## Contoh angka yang wajib lolos test
+Fee 25 jam × Rp400.000 = 10.000.000; biaya tools 181.550; reimbursement 385.000.
+- Gross up: bruto 10.442.615, PPh 21 261.065, total invoice 10.827.615, ditransfer 10.566.550.
+- Withheld: bruto 10.181.550, PPh 21 254.539, total invoice 10.566.550, ditransfer 10.312.011.
+- No tax: PPh 21 0, total invoice 10.566.550, ditransfer 10.566.550.
+- Selisih kurs: USD 1.000 × 18.155 = Rp18.155.000, diterima Rp18.040.000 → rugi Rp115.000.
+
+Data contoh (fiktif): Yayasan Contoh Cerdas memakai mode **Dipotong (withheld)** karena yayasan di Indonesia memotong PPh 21 (INV-TK-2611-004: bruto 2.400.000, PPh 21 60.000, ditransfer 2.340.000; baris PEND di CSV contoh ikut 2.340.000). Contoh "Tanpa pajak" hanya klien luar negeri (Maple Harbor).
+
+## Sengaja belum dibuat (jangan dibuat tanpa bertanya)
+Laporan pendapatan bulanan, export Xero, peringatan batas Rp120 juta, login, database online, kurs pajak KMK, payment gateway, timer otomatis berdasarkan aplikasi yang dibuka (butuh aplikasi desktop).
+
+## Layak dikembangkan (belum dibuat, tanya pengguna dulu)
+- Panel pilih bahasa (Indonesia / Inggris) untuk tampilan aplikasi.
+
+## Catatan teknis
+- Logika uang: `js/calc.js`; CSV BCA: `js/bca.js`; penyimpanan & invoice: `js/store.js`; data contoh: `js/seed.js`; periode & total laporan: `js/report.js`; file Excel: `js/xlsx.js`; tampilan: `js/app.js`; test: `tests.html` + `js/tests.js`.
+- Script dimuat sebagai script biasa (bukan ES module) agar `index.html` bisa dibuka dengan klik dua kali.
+- `js/contoh-csv.js` adalah salinan otomatis `contoh/mutasi-bca-contoh.csv`. Kalau CSV diubah, buat ulang salinannya (test memeriksa keduanya sama saat dibuka lewat server).
+- Server lokal untuk mencoba: `.claude/serve.ps1` (port 8787, lewat `.claude/launch.json`).
