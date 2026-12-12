@@ -16,7 +16,8 @@ Aplikasi web statis (HTML + JavaScript biasa, tanpa build, tanpa Node.js) untuk 
   2. pengguna sudah mencoba aplikasi di laptopnya,
   3. pengguna **menulis kata "deploy"**.
 - Sebelum menjalankan perintah yang butuh login atau izin (memasang Git/GitHub CLI, `gh auth login`, Cloudflare), **jelaskan dulu apa yang akan terjadi**.
-- Per 12 Des 2026: Git dan GitHub CLI **sudah terpasang** (winget), `gh` login sebagai `arikarunxx`. Repo publik **github.com/arikarunxx/tagihkuy** sudah dibuat dan di-push (branch `main`, 17 file). `core.autocrlf=false` hanya untuk folder ini. Push berikutnya tetap minta izin pengguna dulu. **Sudah live di https://tagihkuy.pages.dev** (12 Des 2026, Cloudflare Pages lewat alur "legacy Pages workflow", tanpa build, tanpa Zero Trust). Setiap push ke `main` otomatis di-deploy ulang oleh Cloudflare. (Catatan lama per 11 Des 2026: Git, GitHub CLI, Node.js, dan Python belum terpasang.) Pengguna sudah punya akun GitHub dan Cloudflare. Rencana: repo GitHub disambungkan ke Cloudflare Pages lewat dashboard Cloudflare (tanpa build command, output directory = root).
+- **Update 12 Des 2026 (sore)**: atas permintaan pengguna, `gh` sudah logout (token dicabut) dan **Git serta GitHub CLI sudah dicopot** dari laptop. Folder `.git` di TagihKuy sengaja dibiarkan (riwayat + pengaturan lokal). Untuk push lagi: pasang ulang Git & GitHub CLI dan login ulang (jelaskan dan minta izin dulu). Catatan ini belum ter-push ke GitHub.
+- Per 12 Des 2026 (sebelumnya): Git dan GitHub CLI terpasang (winget), `gh` login sebagai `arikarunxx`. Repo publik **github.com/arikarunxx/tagihkuy** sudah dibuat dan di-push (branch `main`, 17 file). `core.autocrlf=false` hanya untuk folder ini. Push berikutnya tetap minta izin pengguna dulu. **Sudah live di https://tagihkuy.pages.dev** (12 Des 2026, Cloudflare Pages lewat alur "legacy Pages workflow", tanpa build, tanpa Zero Trust). Setiap push ke `main` otomatis di-deploy ulang oleh Cloudflare. (Catatan lama per 11 Des 2026: Git, GitHub CLI, Node.js, dan Python belum terpasang.) Pengguna sudah punya akun GitHub dan Cloudflare. Rencana: repo GitHub disambungkan ke Cloudflare Pages lewat dashboard Cloudflare (tanpa build command, output directory = root).
 - **Email commit (permintaan pengguna, 12 Des 2026)**: jangan pernah pakai email asli pengguna di commit. Pakai email noreply GitHub `ID+username@users.noreply.github.com` (ID dan username diambil dari akun GitHub pengguna setelah login, mis. `gh api user`). Diatur **hanya untuk folder TagihKuy** (`git config user.email` / `user.name` tanpa `--global`), bukan untuk seluruh laptop. Cek dengan `git log --format=%ae` sebelum push.
 - File asli pengguna `BCA Mutasi Feb2026 dummy.csv` **tidak boleh masuk repo** (sudah ada di `.gitignore`). Pakai `contoh/mutasi-bca-contoh.csv` (fiktif).
 
@@ -54,6 +55,7 @@ Tenang dan padat seperti Clockify, bukan huruf besar yang mencolok.
 - Tata letak meniru **gaya** Clockify: menu di sisi kiri (Catat jam, Laporan, Klien, Biaya, Invoice, Pembayaran, Cocokkan BCA, Pengaturan), Catat jam = halaman utama.
 - Baris pencatat di atas: "Sedang mengerjakan apa?", klien, timer, START/STOP. Ada tombol mode manual (jam mulai, jam selesai, tanggal, TAMBAH).
 - Entri dikelompokkan per minggu (mulai Senin) dan per hari, dengan total. Setiap baris: deskripsi, klien dengan titik warna, jam mulai–selesai, durasi, tombol ▷ lanjutkan timer.
+- **Masukan penguji Mirah (12 Des 2026)**: menu "Biaya" diganti **"Biaya klien"** (menu, judul, menu HP; route tetap `#biaya`, tab Laporan tetap "Biaya"), dengan kalimat pembuka "Catat biaya yang ditagihkan ke klien. Biaya ini otomatis masuk ke invoice…". Menu samping bisa disembunyikan lewat tombol kotak «/» di tepi kanan (tengah tinggi layar): tertutup = ikon saja (56px), nama muncul kecil saat ikon disorot, pilihan disimpan di localStorage `tagihkuy.sideCollapsed`. Di HP (≤820px) tombol itu tidak tampil; menu atas digeser ke samping, tepinya memudar kalau masih ada menu lain, dan menu yang aktif otomatis digeser agar terlihat.
 - **Jangan** pakai logo, nama, atau warna merek Clockify. **Jangan** salin data dari screenshot pengguna.
 - Durasi manual = jam selesai − jam mulai. Durasi (detik) tetap jadi dasar perhitungan.
 - **Input manual (permintaan pengguna, 11 Des 2026)** — pemeriksaan di `TKStore.checkManualTimes`:
@@ -109,10 +111,10 @@ Data contoh (fiktif): Yayasan Contoh Cerdas memakai mode **Dipotong (withheld)**
 Laporan pendapatan bulanan, export Xero, peringatan batas Rp120 juta, login, database online, kurs pajak KMK, payment gateway, timer otomatis berdasarkan aplikasi yang dibuka (butuh aplikasi desktop).
 
 ## Layak dikembangkan (belum dibuat, tanya pengguna dulu)
-- Panel pilih bahasa (Indonesia / Inggris) untuk tampilan aplikasi.
+- Daftar lengkap ada di README › "Layak dikembangkan" (login + database online untuk tim, kurs KMK, payment gateway, laporan pendapatan + export Xero, bank selain BCA, timer otomatis desktop, panel pilih bahasa, mode retainer, kirim invoice ke email klien).
 
 ## Catatan teknis
 - Logika uang: `js/calc.js`; CSV BCA: `js/bca.js`; penyimpanan & invoice: `js/store.js`; data contoh: `js/seed.js`; periode & total laporan: `js/report.js`; file Excel: `js/xlsx.js`; tampilan: `js/app.js`; test: `tests.html` + `js/tests.js`.
 - Script dimuat sebagai script biasa (bukan ES module) agar `index.html` bisa dibuka dengan klik dua kali.
-- `js/contoh-csv.js` adalah salinan otomatis `contoh/mutasi-bca-contoh.csv`. Kalau CSV diubah, buat ulang salinannya (test memeriksa keduanya sama saat dibuka lewat server).
+- `js/contoh-csv.js` adalah salinan otomatis `contoh/mutasi-bca-contoh.csv`. Kalau CSV diubah, buat ulang salinannya (test memeriksa keduanya sama saat dibuka lewat server). Saat tests.html dibuka dengan klik dua kali (`file://`), test ke-181 diganti pemeriksaan kelengkapan salinan (total kredit 34.013.895,67 + baris Saldo Akhir), supaya jumlah test **selalu 181** di kedua cara membuka (dulu 180 lewat klik dua kali; pengguna melihatnya 12 Des 2026). Kalau CSV contoh diubah, perbarui angka itu juga.
 - Server lokal untuk mencoba: `.claude/serve.ps1` (port 8787, lewat `.claude/launch.json`).

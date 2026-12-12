@@ -63,6 +63,7 @@
     current.tab = views[h[0]] ? h[0] : 'jam';
     current.arg = h[1] || null;
     document.querySelectorAll('#tabs a').forEach(function (a) { a.classList.toggle('active', a.dataset.tab === current.tab); });
+    showActiveTab();
     render();
   }
   function render() {
@@ -83,6 +84,48 @@
     var t = e.target.closest('[data-action]');
     if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t, e); }
   });
+  // ---------- menu samping: buka/tutup (pilihan disimpan di localStorage) ----------
+  var SIDE_KEY = 'tagihkuy.sideCollapsed';
+  function setSideCollapsed(on) {
+    document.body.classList.toggle('side-collapsed', on);
+    var b = document.getElementById('side-toggle');
+    if (b) {
+      b.textContent = on ? '»' : '«';
+      var label = on ? 'Buka menu' : 'Sembunyikan menu';
+      b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', on ? 'false' : 'true');
+    }
+  }
+  try { setSideCollapsed(localStorage.getItem(SIDE_KEY) === '1'); } catch (err) { setSideCollapsed(false); }
+  document.getElementById('side-toggle').addEventListener('click', function () {
+    var on = !document.body.classList.contains('side-collapsed');
+    setSideCollapsed(on);
+    try { localStorage.setItem(SIDE_KEY, on ? '1' : '0'); } catch (err) { /* abaikan */ }
+  });
+
+  // ---------- HP: menu atas digeser ke samping ----------
+  // Tanda pudar di tepi menunjukkan masih ada menu lain; roda mouse ikut menggeser ke samping.
+  var sideNav = document.getElementById('tabs');
+  function updateNavFade() {
+    var max = sideNav.scrollWidth - sideNav.clientWidth;
+    sideNav.classList.toggle('more-right', max > 4 && sideNav.scrollLeft < max - 4);
+    sideNav.classList.toggle('more-left', max > 4 && sideNav.scrollLeft > 4);
+  }
+  function showActiveTab() {
+    var a = sideNav.querySelector('a.active');
+    if (a && sideNav.scrollWidth > sideNav.clientWidth) {
+      sideNav.scrollLeft = a.offsetLeft - (sideNav.clientWidth - a.offsetWidth) / 2;
+    }
+    updateNavFade();
+  }
+  sideNav.addEventListener('scroll', updateNavFade, { passive: true });
+  window.addEventListener('resize', updateNavFade);
+  sideNav.addEventListener('wheel', function (e) {
+    if (sideNav.scrollWidth > sideNav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      sideNav.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
   document.getElementById('timer-strip').addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
     if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t, e); }
@@ -910,7 +953,7 @@
         '<td class="num">' + (inv ? '' : '<button class="btn small danger" data-action="expense-delete" data-id="' + x.id + '">Hapus</button>') + '</td></tr>';
     }).join('');
     view.innerHTML =
-      '<h1>Biaya</h1><p class="lead">Biaya dicatat dalam mata uang klien, tanpa konversi.</p>' +
+      '<h1>Biaya klien</h1><p class="lead">Catat biaya yang ditagihkan ke klien. Biaya ini otomatis masuk ke invoice bersama jam kerja, jadi tidak perlu ditagih terpisah. Dicatat dalam mata uang klien, tanpa konversi.</p>' +
       '<div class="card"><div class="grid">' +
       '<div class="note"><b>Reimbursement</b> (bensin, makan meeting): ditagih sesuai struk, tanpa markup, <b>tidak</b> kena PPh 21, dan tidak masuk pendapatan.</div>' +
       '<div class="note"><b>Biaya tools</b> (misalnya langganan Claude): masuk pendapatan dan <b>ikut</b> dihitung PPh 21.</div></div></div>' +

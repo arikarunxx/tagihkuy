@@ -367,11 +367,21 @@
     window.TK_TEST_RESULT = { pass: pass, total: all.length, failed: all.filter(function (r) { return !r.ok; }) };
   }
 
-  render();
-  // Jika dibuka lewat server (bukan file://), pastikan file CSV contoh sama dengan salinannya.
+  // Test ke-181: salinan CSV contoh di aplikasi.
+  // Lewat server (http): bandingkan langsung dengan file contoh/mutasi-bca-contoh.csv.
+  // Klik dua kali (file://): browser tidak mengizinkan membaca file lain, jadi diperiksa bahwa
+  // salinannya lengkap: total 6 baris CR = "Mutasi Kredit : 34,013,895.67" dan ada baris "Saldo Akhir".
+  // Dengan begitu jumlah test sama (181) di kedua cara membuka.
   if (location.protocol.indexOf('http') === 0) {
+    render();
     fetch('contoh/mutasi-bca-contoh.csv').then(function (r) { return r.text(); }).then(function (t) {
       render([{ group: 'Pencocokan CSV BCA', name: 'File contoh/mutasi-bca-contoh.csv sama dengan salinan di aplikasi', ok: t === window.TK_SAMPLE_CSV, actual: t === window.TK_SAMPLE_CSV, expected: true }]);
-    }).catch(function () {});
+    }).catch(function () {
+      render([{ group: 'Pencocokan CSV BCA', name: 'File contoh/mutasi-bca-contoh.csv sama dengan salinan di aplikasi', ok: false, actual: 'file tidak bisa dibaca', expected: true }]);
+    });
+  } else {
+    var crTotal = p.rows.reduce(function (s, r) { return s + r.sen; }, 0);
+    var complete = crTotal === 3401389567 && window.TK_SAMPLE_CSV.indexOf('"Saldo Akhir : 56,908,926.54"') >= 0;
+    render([{ group: 'Pencocokan CSV BCA', name: 'Salinan CSV contoh lengkap: total kredit 34.013.895,67 sama dengan ringkasan CSV, ada Saldo Akhir (dibuka tanpa server)', ok: complete, actual: crTotal, expected: 3401389567 }]);
   }
 })();

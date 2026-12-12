@@ -11,7 +11,7 @@ Aplikasi web sederhana untuk freelancer (contoh: freelance accountant) yang perl
 
 1. **Klien**: nama, rate per jam, mata uang (IDR/USD), mode pajak default (gross up, dipotong, tanpa pajak), dan tenggat pembayaran per klien.
 2. **Catat jam**: timer start/stop yang tetap benar walaupun halaman di-refresh atau ditutup, plus input manual. Setiap catatan punya deskripsi pekerjaan. Waktu dicatat sampai detik, seperti Clockify.
-3. **Biaya**:
+3. **Biaya klien**: biaya yang ditagihkan ke klien, otomatis masuk ke invoice bersama jam kerja.
    - *Reimbursement* (bensin, makan meeting): ditagih sesuai struk, tanpa markup, tanpa PPh 21, tidak masuk pendapatan.
    - *Biaya tools* (contoh: langganan Claude): masuk pendapatan dan ikut dihitung PPh 21.
 4. **Invoice** (Bahasa Inggris): PPh 21 2,5% dengan mode gross up, withheld, atau no tax. Dilampiri timesheet (tanggal, pekerjaan, jam, tanpa nominal) dan bagian Payment details. Bisa dicetak atau disimpan sebagai PDF.
@@ -34,7 +34,7 @@ Alur singkat:
 
 1. **Klien**: periksa atau tambah klien.
 2. **Catat jam** (halaman utama): isi "Sedang mengerjakan apa?", pilih klien, tekan **START**, lalu **STOP**. Untuk input manual, klik ikon daftar di ujung kanan baris, lalu isi jam mulai, jam selesai, dan tanggal, kemudian tekan **TAMBAH**. Entri dikelompokkan per minggu dan per hari. Tombol ▷ melanjutkan timer dengan pekerjaan yang sama.
-3. **Biaya**: catat reimbursement atau biaya tools dalam mata uang klien.
+3. **Biaya klien**: catat reimbursement atau biaya tools dalam mata uang klien.
 4. **Laporan** → tab **Rinci**: pilih periode dan klien, centang entri (atau biarkan kosong untuk semua), lalu tekan **Buat invoice**. Atau lewat **Invoice** → **Buat invoice baru**: pilih klien dan tanggal. Jam dan biaya yang belum ditagih otomatis tercentang. Untuk klien USD, kurs BI diambil otomatis. Tekan **Buat invoice**, lalu **Cetak / Simpan PDF**.
 5. **Pembayaran**: catat uang yang masuk. Bisa juga lewat **Cocokkan BCA**: upload CSV (atau tekan *Pakai contoh CSV fiktif*), lalu tekan **Konfirmasi**.
 6. Untuk mengembalikan data contoh, buka **Pengaturan › Akun** lalu tekan **Reset ke data contoh**.
@@ -90,7 +90,15 @@ Laporan pendapatan bulanan, export Xero, peringatan batas Rp120 juta (tarif PPh 
 
 ## Layak dikembangkan
 
+- Login dan database online, supaya aplikasi bisa dipakai bersama tim.
+- Kurs pajak KMK (Keputusan Menteri Keuangan).
+- Payment gateway.
+- Laporan pendapatan dan export ke Xero.
+- Pencocokan mutasi bank selain BCA.
+- Timer otomatis saat file klien dibuka (butuh aplikasi desktop).
 - Panel pilih bahasa (Indonesia / Inggris) untuk tampilan aplikasi.
+- Mode retainer: tarif tetap per periode dan kuota jam.
+- Kirim invoice dan timesheet ke email klien.
 
 ## Catatan
 
