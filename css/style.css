@@ -391,3 +391,38 @@ table.t td.num, table.t tr.tot td.num, .summary-table tr.strong td:last-child, .
 .paper table.items .num, .paper .meta td:last-child, input.time-in, .rep-tot-text b, .week-head b, .day-head b {
   font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
 }
+
+/* ---------- Panduan: bagian buka-tutup (hanya warna tema yang sudah ada) ---------- */
+.guide-quick h2 { margin-bottom: 6px; }
+.quick-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; counter-reset: qs; }
+.quick-steps li { counter-increment: qs; display: inline-flex; align-items: center; }
+.quick-steps li::before { content: counter(qs); display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); font-size: 12px; font-weight: 800; }
+.quick-steps li:not(:last-child)::after { content: "→"; color: var(--muted); margin: 0 10px; }
+.guide-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-box); margin-bottom: 8px; }
+.guide-h { margin: 0; font-size: 14px; }
+.guide-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-box); }
+.guide-btn:hover { background: var(--bg); }
+.guide-btn:focus-visible { outline: 2px solid var(--plum); outline-offset: -2px; }
+.guide-no { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--primary-ink); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.guide-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.guide-title { font-size: 15px; font-weight: 700; }
+.guide-sum { font-size: 13px; font-weight: 400; color: var(--muted); }
+.guide-chev { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.guide-item.open .guide-chev { transform: rotate(180deg); }
+.guide-item.open .guide-btn { border-radius: var(--radius-box) var(--radius-box) 0 0; }
+.guide-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 4px 14px 14px 54px; }
+.guide-body[hidden] { display: none; }
+.guide-text ul { margin: 0 0 12px; padding-left: 18px; }
+.guide-text li { margin-bottom: 6px; }
+.guide-media { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.guide-ex { overflow-x: auto; }
+.guide-table { margin: 6px 0; font-size: 13px; background: var(--surface); border-radius: var(--radius); }
+.guide-table th, .guide-table td { padding: 4px 6px; }
+.guide-fig { margin: 0; }
+.guide-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.guide-fig figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.guide-figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; align-items: start; }
+@media (max-width: 760px) {
+  .guide-body { grid-template-columns: minmax(0, 1fr); padding: 4px 12px 12px; }
+  .guide-btn { padding: 10px 12px; }
+}

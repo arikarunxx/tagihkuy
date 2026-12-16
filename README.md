@@ -1,5 +1,59 @@
 # TagihKuy
 
+![Alur TagihKuy dalam 7 langkah](docs/gambar/tagihkuy-alur.png)
+
+**Coba langsung:** [tagihkuy.pages.dev](https://tagihkuy.pages.dev). Panduan lengkap ada di menu **Panduan** di dalam aplikasi.
+
+## Cara pakai
+
+Buka [tagihkuy.pages.dev](https://tagihkuy.pages.dev), atau klik dua kali `index.html` di laptop (internet hanya dibutuhkan untuk mengambil kurs BI). Aplikasi sudah berisi data contoh fiktif, jadi semua langkah di bawah bisa langsung dicoba. Semua gambar di bawah memakai data contoh fiktif.
+
+### 1. Pengaturan
+
+Isi nama, NPWP, rekening IDR, dan untuk klien USD juga SWIFT, Wise, dan PayPal, lalu tekan **Simpan pengaturan**. Logo PNG atau JPG (maksimal 300 KB) boleh diunggah; tanpa logo, invoice menampilkan nama Anda. Semua data ini tampil di invoice.
+
+![Pengaturan: kotak Identitas dan Rekening IDR](docs/gambar/panduan-akun.png)
+
+### 2. Klien
+
+Isi nama klien, mata uang (IDR atau USD), rate per jam, mode pajak default (Gross up, Dipotong, atau Tanpa pajak), dan tenggat bayar dalam hari. Klien di luar negeri biasanya memakai Tanpa pajak. Setelah klien punya jam, biaya, atau invoice, mata uangnya tidak bisa diubah.
+
+![Daftar klien](docs/gambar/panduan-klien.png)
+
+### 3. Catat jam
+
+Isi "Sedang mengerjakan apa?", pilih klien, tekan **Start**, lalu **Stop**. Untuk input manual, klik ikon daftar di ujung kanan, isi jam mulai dan jam selesai (format 24 jam), lalu tekan **Tambah**. Waktu dicatat per detik, dan timer tetap berjalan walaupun halaman ditutup.
+
+![Baris pencatat jam dan daftar entri](docs/gambar/panduan-jam.png)
+
+### 4. Biaya klien
+
+Catat biaya dalam mata uang klien. **Biaya tools** ikut dasar PPh 21, sedangkan **reimbursement** ditagih sesuai struk tanpa markup, tidak kena PPh 21, dan bukan pendapatan. Biaya yang belum ditagih otomatis tercentang saat membuat invoice untuk klien itu.
+
+![Penjelasan Reimbursement dan Biaya tools](docs/gambar/panduan-biaya.png)
+
+### 5. Laporan
+
+Pilih periode dan klien, lalu tekan **Terapkan filter**. Di tab **Rinci**, centang entri (atau biarkan kosong untuk semua), lalu tekan **Buat invoice**. **Cetak** dan **Ekspor** membuat timesheet dalam PDF atau Excel.
+
+![Laporan, tab Ringkasan](docs/gambar/panduan-laporan.png)
+
+### 6. Invoice
+
+Tekan **+ Buat invoice baru**, pilih klien dan tanggal; jam dan biaya yang belum ditagih otomatis tercentang. Nomor dibuat otomatis (`INV-TK-YYMM-NNN`), PPh 21 2,5% dihitung sesuai mode pajak, dan kurs BI diambil otomatis untuk klien USD. Tekan **Cetak / Simpan PDF** untuk menyimpan PDF. Invoice yang salah dan belum dibayar bisa dibatalkan (tanda VOID).
+
+![Invoice INV-TK-2611-001, mode gross up](docs/gambar/panduan-invoice.png)
+
+### 7. Pembayaran (termasuk Cocokkan BCA)
+
+Pilih invoice, lalu isi tanggal, jumlah yang diterima dalam rupiah, PPh 21 sesuai bukti potong, dan status bukti potong. Untuk klien USD, selisih kurs (laba atau rugi) dihitung otomatis. Uang masuk juga bisa dicocokkan lewat **Cocokkan BCA**: unggah CSV mutasi KlikBCA (atau tekan *Pakai contoh CSV fiktif*), lalu tekan **Konfirmasi** pada saran invoice.
+
+![Pembayaran tercatat dengan selisih kurs](docs/gambar/panduan-bayar.png)
+
+Untuk mengembalikan data contoh, buka **Pengaturan** lalu tekan **Reset ke data contoh**.
+
+## Tentang aplikasi
+
 Aplikasi web sederhana untuk freelancer (contoh: freelance accountant) yang perlu **mencatat jam kerja, mencatat biaya, dan membuat invoice berbahasa Inggris dengan PPh 21 dan kurs Bank Indonesia**. Aplikasi ini menggantikan pekerjaan manual di Excel, karena Clockify Basic tidak punya fitur invoice.
 
 - Berjalan di browser dan bisa dibuka **tanpa login**.
@@ -20,24 +74,9 @@ Aplikasi web sederhana untuk freelancer (contoh: freelance accountant) yang perl
 7. **Cocokkan CSV BCA**: upload mutasi KlikBCA (CSV). Baris PEND dan uang keluar diabaikan, lalu aplikasi menyarankan invoice berdasarkan jumlah yang harus ditransfer. Pengguna yang mengonfirmasi.
 8. **Laporan**: tab Ringkasan (jam dan jumlah per klien), Rinci (daftar entri dengan centang), Mingguan (jam per hari per klien), dan Biaya (daftar biaya). Periode bisa dipilih (Hari ini sampai Tahun lalu, atau rentang sendiri di kalender) dan digeser dengan panah. Ada filter klien. Dari sini bisa **Buat invoice**, **Cetak** timesheet, dan **Ekspor** ke PDF atau Excel. Jumlah ditampilkan terpisah per mata uang.
 
-Tampilan dibuat tenang dan padat: menu navy di kiri, tombol utama mustard, huruf Roboto (atau Segoe UI kalau tidak ada internet). Semua tulisan aplikasi berbahasa Indonesia; invoice tetap berbahasa Inggris.
+Tampilan memakai tema Oranye + Plum dengan huruf Nunito (atau huruf sistem kalau tidak ada internet). Menu samping bisa dilipat, dan di HP menu pindah ke atas. Semua tulisan aplikasi berbahasa Indonesia; invoice tetap berbahasa Inggris.
 
-Ditambah **Pengaturan › Akun**: nama, alamat, NPWP, rekening IDR, SWIFT, Wise, PayPal, dan logo. Semua data ini tampil di invoice.
-
-## Cara pakai
-
-**Online:** buka link Cloudflare Pages aplikasi ini.
-
-**Di laptop (tanpa internet, kecuali untuk mengambil kurs BI):** klik dua kali `index.html`.
-
-Alur singkat:
-
-1. **Klien**: periksa atau tambah klien.
-2. **Catat jam** (halaman utama): isi "Sedang mengerjakan apa?", pilih klien, tekan **START**, lalu **STOP**. Untuk input manual, klik ikon daftar di ujung kanan baris, lalu isi jam mulai, jam selesai, dan tanggal, kemudian tekan **TAMBAH**. Entri dikelompokkan per minggu dan per hari. Tombol ▷ melanjutkan timer dengan pekerjaan yang sama.
-3. **Biaya klien**: catat reimbursement atau biaya tools dalam mata uang klien.
-4. **Laporan** → tab **Rinci**: pilih periode dan klien, centang entri (atau biarkan kosong untuk semua), lalu tekan **Buat invoice**. Atau lewat **Invoice** → **Buat invoice baru**: pilih klien dan tanggal. Jam dan biaya yang belum ditagih otomatis tercentang. Untuk klien USD, kurs BI diambil otomatis. Tekan **Buat invoice**, lalu **Cetak / Simpan PDF**.
-5. **Pembayaran**: catat uang yang masuk. Bisa juga lewat **Cocokkan BCA**: upload CSV (atau tekan *Pakai contoh CSV fiktif*), lalu tekan **Konfirmasi**.
-6. Untuk mengembalikan data contoh, buka **Pengaturan › Akun** lalu tekan **Reset ke data contoh**.
+Ditambah **Pengaturan › Akun**: nama, alamat, NPWP, rekening IDR, SWIFT, Wise, PayPal, dan logo. Semua data ini tampil di invoice. Menu **Panduan** berisi cara pakai lengkap dalam 11 bagian buka-tutup.
 
 ## Aturan perhitungan
 
@@ -82,6 +121,8 @@ js/xlsx.js              pembuat file Excel (.xlsx) tanpa internet
 js/app.js               tampilan dan interaksi
 js/contoh-csv.js        salinan contoh CSV (agar bisa dipakai tanpa server)
 contoh/mutasi-bca-contoh.csv   contoh mutasi BCA fiktif (termasuk baris PEND)
+img/panduan/            potongan layar (data fiktif) untuk menu Panduan
+docs/gambar/            gambar alur dan screenshot untuk README (data fiktif)
 ```
 
 ## Sengaja belum dibuat

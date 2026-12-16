@@ -1543,5 +1543,120 @@
     });
   };
 
+  // =====================================================================
+  // PANDUAN (bagian buka-tutup; hanya teks, tidak mengubah data)
+  // =====================================================================
+  var GUIDE = [
+    { t: 'Sebelum mulai', s: 'Data tersimpan di browser ini saja, dan isinya masih data contoh fiktif.',
+      p: ['Aplikasi tidak memakai login. Semua data tersimpan di browser yang sedang Anda pakai, tidak dikirim ke server mana pun.',
+        'Data tidak pindah sendiri ke browser atau laptop lain. Di browser lain, aplikasi mulai lagi dengan data contoh.',
+        'Kalau data browser dihapus (cookie dan data situs) atau aplikasi dibuka di mode penyamaran, datanya hilang. Belum ada fitur cadangan data.',
+        'Semua nama, rekening, NPWP, dan transaksi bawaan adalah <b>data contoh fiktif</b>. Untuk mengembalikannya, buka Pengaturan lalu tekan <b>Reset ke data contoh</b>.'],
+      img: ['contoh.png', 'Kotak Data contoh di halaman Pengaturan'], go: ['#akun', 'Pengaturan'] },
+    { t: 'Pengaturan', s: 'Isi data Anda sekali, lalu otomatis tampil di setiap invoice.',
+      p: ['Isi <b>Identitas</b> (nama, jabatan, email, telepon, NPWP, alamat) dan <b>Rekening IDR</b>, lalu tekan <b>Simpan pengaturan</b>.',
+        'Kotak <b>Untuk klien USD</b> (SWIFT, alamat bank, Wise, PayPal) hanya tampil di invoice USD. Invoice IDR hanya menampilkan rekening IDR.',
+        'Logo boleh PNG atau JPG, maksimal 300 KB, dan langsung tersimpan saat diunggah. Tanpa logo, invoice menampilkan nama Anda.',
+        'Data ini dibaca setiap kali invoice dibuka, jadi perubahannya juga terlihat di invoice lama.'],
+      img: ['akun.png', 'Kotak Identitas dan Rekening IDR di Pengaturan'], go: ['#akun', 'Pengaturan'] },
+    { t: 'Klien', s: 'Simpan rate per jam, mata uang, mode pajak, dan tenggat bayar setiap klien.',
+      p: ['Isi nama klien, mata uang (IDR atau USD), rate per jam, mode pajak default, tenggat pembayaran (hari), dan alamat untuk "Bill to" di invoice.',
+        'Rate ditulis seperti biasa: <b>400.000</b> untuk Rp400.000 per jam, <b>25,00</b> untuk USD 25 per jam (koma untuk sen).',
+        'Mode pajak default otomatis dipakai saat membuat invoice, tetapi masih bisa diganti di form invoice. Klien di luar negeri biasanya memakai <b>Tanpa pajak</b>.',
+        'Setelah klien punya jam, biaya, atau invoice, mata uangnya tidak bisa diubah dan kliennya tidak bisa dihapus.'],
+      img: ['klien.png', 'Daftar klien'], go: ['#klien', 'Klien'] },
+    { t: 'Catat jam', s: 'Pakai timer Start/Stop, atau isi jam mulai dan jam selesai secara manual.',
+      p: ['<b>Timer:</b> isi "Sedang mengerjakan apa?", pilih klien, tekan <b>Start</b>, lalu <b>Stop</b> untuk menyimpan. Timer tetap berjalan walaupun halaman di-refresh atau ditutup. Selama timer berjalan, halaman lain (kecuali tampilan dokumen invoice) menampilkan bar timer dengan tombol <b>Stop &amp; simpan</b>.',
+        '<b>Manual:</b> klik ikon daftar di ujung kanan, isi jam mulai, jam selesai, dan tanggal, lalu tekan <b>Tambah</b>. Jam memakai format 24 jam; ketikan 819 otomatis menjadi 08:19.',
+        'Kalau jam selesai lebih awal dari jam mulai, aplikasi bertanya apakah pekerjaan melewati tengah malam. Durasi lebih dari 12 jam diminta konfirmasi dulu.',
+        'Tombol ▷ melanjutkan timer dengan pekerjaan yang sama. Entri yang sudah ditagih tidak bisa dihapus.',
+        'Waktu dicatat per detik. Fee jasa = total detik × rate ÷ 3.600, dibulatkan sekali per invoice. Contoh: 25 jam × Rp400.000 = <b>Rp10.000.000</b>.'],
+      img: ['jam.png', 'Baris pencatat jam dan daftar entri'], go: ['#jam', 'Catat jam'] },
+    { t: 'Biaya klien', s: 'Catat biaya tools dan reimbursement yang ditagihkan ke klien.',
+      p: ['Isi tanggal, klien, jenis biaya, jumlah, dan deskripsi. Jumlah ditulis dalam mata uang klien, tanpa konversi. Deskripsi berbahasa Inggris karena tampil di invoice.',
+        '<b>Biaya tools</b> (misalnya langganan software): masuk pendapatan dan <b>ikut</b> dasar PPh 21.',
+        '<b>Reimbursement</b> (bensin, makan meeting): ditagih sesuai struk tanpa markup, <b>tidak</b> kena PPh 21, dan bukan pendapatan.',
+        'Biaya yang belum ditagih otomatis tercentang saat membuat invoice untuk klien itu, asalkan tanggal biayanya tidak lewat dari tanggal invoice.'],
+      ex: '<b>Contoh angka (dari halaman test):</b><br>Fee jasa Rp10.000.000 + biaya tools Rp181.550 = dasar PPh 21 <b>Rp10.181.550</b>.<br>Reimbursement Rp385.000 ditambahkan ke total invoice, di luar dasar PPh 21.',
+      img: ['biaya.png', 'Penjelasan Reimbursement dan Biaya tools di halaman Biaya klien'], go: ['#biaya', 'Biaya klien'] },
+    { t: 'Laporan', s: 'Lihat jam dan jumlah per periode, lalu buat invoice atau ekspor timesheet.',
+      p: ['Ada empat tab: <b>Ringkasan</b> (per klien), <b>Rinci</b> (per entri), <b>Mingguan</b> (jam per hari), dan <b>Biaya</b>.',
+        'Pilih periode (Hari ini sampai Tahun lalu, atau rentang sendiri di kalender). Panah ‹ › menggeser satu periode. Bawaannya Bulan ini.',
+        'Pilihan klien baru berlaku setelah tombol <b>Terapkan filter</b>. Jumlah IDR dan USD ditampilkan terpisah.',
+        '<b>Buat invoice:</b> di tab Rinci, centang entri (atau biarkan kosong untuk semua hasil filter). Satu invoice hanya untuk satu klien.',
+        '<b>Cetak</b> dan <b>Ekspor</b> (PDF atau Excel) membuat timesheet berbahasa Inggris, bukan invoice.'],
+      img: ['laporan.png', 'Tab Ringkasan di Laporan'], go: ['#laporan', 'Laporan'] },
+    { t: 'Invoice', s: 'Buat invoice berbahasa Inggris dengan PPh 21 dan kurs BI, lalu simpan sebagai PDF.',
+      p: ['Tekan <b>+ Buat invoice baru</b>, pilih klien dan tanggal invoice. Jam dan biaya yang belum ditagih sampai tanggal itu otomatis tercentang; hilangkan centang yang tidak ingin ditagih.',
+        'Nomor dibuat otomatis: <b>INV-TK-YYMM-NNN</b> dari bulan tanggal invoice, contoh INV-TK-2612-001. Nomor urut mulai dari 001 lagi setiap bulan. Jatuh tempo = tanggal invoice + tenggat klien.',
+        '<b>Klien USD:</b> kurs Bank Indonesia diambil otomatis (butuh internet). Hari libur memakai kurs hari kerja terakhir; tanggal di masa depan memakai kurs terbaru. Kurs bisa diubah manual, sumbernya lalu tercatat "Manual".',
+        'Buka invoice, tekan <b>Cetak / Simpan PDF</b>, lalu pilih "Save as PDF" di jendela cetak. Timesheet ikut di halaman berikutnya.',
+        'Invoice yang sudah dibuat tidak bisa diubah. Kalau salah dan belum dibayar, tekan <b>Batalkan</b> dan isi alasannya: invoice diberi tanda <b>VOID</b>, nomornya tidak dipakai ulang, dan jam serta biayanya bisa ditagih lagi.'],
+      ex: '<b>Tiga mode PPh 21 (2,5%)</b> untuk fee Rp10.000.000, tools Rp181.550, reimbursement Rp385.000:' +
+        '<table class="t guide-table"><thead><tr><th>Mode</th><th class="num">Bruto</th><th class="num">PPh 21</th><th class="num">Total invoice</th><th class="num">Ditransfer</th></tr></thead><tbody>' +
+        '<tr><td>Gross up</td><td class="num">10.442.615</td><td class="num">261.065</td><td class="num">10.827.615</td><td class="num">10.566.550</td></tr>' +
+        '<tr><td>Dipotong</td><td class="num">10.181.550</td><td class="num">254.539</td><td class="num">10.566.550</td><td class="num">10.312.011</td></tr>' +
+        '<tr><td>Tanpa pajak</td><td class="num">10.181.550</td><td class="num">0</td><td class="num">10.566.550</td><td class="num">10.566.550</td></tr></tbody></table>' +
+        '<span class="small">Gross up: PPh 21 ditambahkan supaya setelah dipotong klien, Anda tetap menerima fee + tools penuh. Dipotong: PPh 21 dipotong dari tagihan. Tanpa pajak: tidak ada PPh 21.</span>',
+      img: ['invoice.png', 'Invoice INV-TK-2611-001, mode gross up'], go: ['#invoice', 'Invoice'] },
+    { t: 'Pembayaran', s: 'Catat uang masuk, PPh 21 yang dipotong, bukti potong, dan selisih kurs.',
+      p: ['Pilih invoice yang belum dibayar, lalu isi tanggal diterima dan jumlah yang masuk ke rekening. Jumlah diterima <b>selalu dalam rupiah</b>, juga untuk klien USD.',
+        'Isi PPh 21 yang dipotong klien dalam rupiah sesuai <b>bukti potong</b>. Angka awalnya diambil dari invoice; untuk klien USD angka itu hanya perkiraan (PPh 21 USD × kurs invoice).',
+        'Status bukti potong: Belum diterima, Sudah diterima, atau Tidak ada PPh 21. Statusnya bisa diganti nanti langsung di tabel.',
+        'Klien USD: <b>selisih kurs = (rupiah diterima + PPh 21 menurut bukti potong) − (total invoice USD × kurs invoice)</b>. Positif = laba, negatif = rugi.',
+        'Setelah dicatat, invoice berstatus Lunas. Menghapus pembayaran membuat invoice kembali belum dibayar.'],
+      ex: '<b>Contoh (dari halaman test):</b><br>USD 1.000 × kurs 18.155 = tercatat Rp18.155.000.<br>Diterima Rp18.040.000, PPh 21 Rp0.<br>Selisih kurs = 18.040.000 − 18.155.000 = <b>rugi Rp115.000</b>.',
+      img: ['bayar.png', 'Tabel Pembayaran tercatat dengan selisih kurs'], go: ['#pembayaran', 'Pembayaran'] },
+    { t: 'Cocokkan BCA', s: 'Unggah mutasi KlikBCA (CSV) dan cocokkan uang masuk dengan invoice.',
+      p: ['Unggah file CSV mutasi rekening dari KlikBCA. File hanya dibaca di browser Anda, tidak dikirim ke server.',
+        'Hanya uang masuk (CR) yang dibaca. Baris PEND dan uang keluar (DB) diabaikan.',
+        'Invoice IDR disarankan kalau jumlahnya <b>persis sama</b> dengan jumlah yang harus ditransfer. Invoice USD disarankan sebagai perkiraan kalau selisihnya ≤ 3% dari (jumlah ditransfer × kurs invoice).',
+        'Aplikasi hanya menyarankan; Anda yang menekan <b>Konfirmasi</b>. Setelah itu cek PPh 21 dan status bukti potong di menu Pembayaran.',
+        'Untuk mencoba, tekan <b>Pakai contoh CSV fiktif</b>. Hasil baca file tidak disimpan, jadi setelah halaman di-refresh file perlu diunggah lagi.'],
+      img: ['bca.png', 'Hasil Pakai contoh CSV fiktif dengan saran invoice'], go: ['#bca', 'Cocokkan BCA'] },
+    { t: 'Menu samping dan HP', s: 'Lipat menu samping di laptop, dan geser menu atas di HP.',
+      p: ['Di laptop, tombol <b>«</b> di tepi kanan menu melipat menu menjadi ikon saja, dan <b>»</b> membukanya lagi. Pilihan ini diingat browser.',
+        'Saat menu dilipat, arahkan kursor ke ikon untuk melihat nama menunya.',
+        'Di HP, menu pindah ke bagian atas. Geser ke samping untuk melihat menu lain; tepi yang memudar berarti masih ada menu.',
+        'Menu yang sedang dibuka otomatis digeser supaya terlihat.'],
+      imgs: [['lipat.png', 'Menu samping saat dilipat'], ['hp.png', 'Menu atas di layar HP']], go: ['#jam', 'Catat jam'] },
+    { t: 'Tanya jawab', s: 'Jawaban singkat untuk pertanyaan yang sering muncul.',
+      p: ['<b>Kenapa data saya hilang?</b> Biasanya karena data browser dihapus, memakai mode penyamaran, atau aplikasi dibuka di browser atau laptop lain.',
+        '<b>Kenapa total di Laporan beda Rp1 dari jumlah baris?</b> Total dihitung dari total detik lalu dibulatkan sekali, sedangkan setiap baris dibulatkan sendiri.',
+        '<b>PPh 21 di bukti potong beda dari invoice USD?</b> Bukti potong memakai kurs pajak (KMK), sedangkan aplikasi memakai kurs BI. Isi angka dari bukti potong di menu Pembayaran.',
+        '<b>Kurs BI gagal diambil?</b> Periksa internet lalu klik <b>Ambil ulang kurs BI</b>, atau isi kurs secara manual.',
+        '<b>Invoice salah?</b> Kalau belum dibayar, batalkan lalu buat ulang. Kalau sudah ada pembayarannya, hapus pembayarannya dulu di menu Pembayaran.'],
+      ex: '<b>Ingin memastikan perhitungannya benar?</b><br>Halaman test menjalankan semua contoh angka di Panduan ini secara otomatis dan menunjukkan berapa test yang lolos.',
+      go: ['tests.html', 'Lihat test perhitungan', true] }
+  ];
+  var QUICK = [['#akun', 'Pengaturan'], ['#klien', 'Klien'], ['#jam', 'Catat jam'], ['#biaya', 'Biaya klien'], ['#laporan', 'Laporan'], ['#invoice', 'Invoice'], ['#pembayaran', 'Pembayaran']];
+  var CHEVRON = '<svg class="guide-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function guideFig(im) {
+    return '<figure class="guide-fig"><img src="img/panduan/' + im[0] + '" alt="' + esc(im[1]) + '" loading="lazy"><figcaption>' + esc(im[1]) + ' (data fiktif)</figcaption></figure>';
+  }
+  views.panduan = function () {
+    var h = '<h1>Panduan</h1><p class="lead">Cara memakai TagihKuy langkah demi langkah. Klik judul bagian untuk membuka atau menutupnya.</p>' +
+      '<div class="card guide-quick"><h2>Mulai cepat</h2><ol class="quick-steps">' +
+      QUICK.map(function (q) { return '<li><a href="' + q[0] + '">' + q[1] + '</a></li>'; }).join('') + '</ol></div>';
+    h += GUIDE.map(function (g, i) {
+      var media = (g.ex ? '<div class="note guide-ex">' + g.ex + '</div>' : '') +
+        (g.img ? guideFig(g.img) : '') +
+        (g.imgs ? '<div class="guide-figs">' + g.imgs.map(guideFig).join('') + '</div>' : '');
+      return '<section class="guide-item">' +
+        '<h2 class="guide-h"><button type="button" class="guide-btn" data-action="guide-toggle" aria-expanded="false" aria-controls="guide-p' + i + '">' +
+        '<span class="guide-no">' + i + '</span><span class="guide-tt"><span class="guide-title">' + g.t + '</span><span class="guide-sum">' + g.s + '</span></span>' + CHEVRON + '</button></h2>' +
+        '<div class="guide-body" id="guide-p' + i + '" hidden><div class="guide-text"><ul>' + g.p.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '<a class="btn primary" href="' + g.go[0] + '">' + (g.go[2] ? g.go[1] : 'Buka ' + g.go[1]) + '</a></div>' +
+        (media ? '<div class="guide-media">' + media + '</div>' : '') + '</div></section>';
+    }).join('');
+    view.innerHTML = h;
+  };
+  actions['guide-toggle'] = function (t) {
+    var open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !open;
+    t.closest('.guide-item').classList.toggle('open', open);
+  };
+
   route();
 })();
